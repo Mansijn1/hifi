@@ -146,7 +146,7 @@ export function renderServiceImage(id) {
 }
 
 function serviceCard(service) {
-  return `<article class="service-card" id="${service.id}" data-service-card="${service.category}" data-reveal-card>
+  return `<article class="service-card scroll-mt-24" id="${service.id}" data-service-card="${service.category}" data-reveal-card>
     <div class="service-card__media">
       ${renderServiceImage(service.id)}
     </div>
@@ -263,9 +263,9 @@ export function mountServices() {
   motion.addEventListener('change', () => { if (motion.matches) animation?.cancel(); });
   window.addEventListener('hashchange', () => {
     const target = cards.find(card => `#${card.id}` === window.location.hash);
-    if (!target?.hidden) return;
-    filterServices(target.dataset.serviceCard, false);
-    target.scrollIntoView();
+    if (!target) return;
+    if (target.hidden) filterServices(target.dataset.serviceCard, false);
+    target.scrollIntoView({ block: 'start', behavior: motion.matches ? 'auto' : 'smooth' });
   });
 
   const scope = document.getElementById('service-scope');

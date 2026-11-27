@@ -2,7 +2,7 @@ import { branches, email, isValidPhone, phone, phoneLink } from './business.js';
 import { mountChat } from './chat.js';
 import { mountClients } from './clients.js';
 import { createEnquiryActions } from './enquiry.js';
-import { bindPageSelectors, renderHome } from './home.js';
+import { bindPageSelectors, mountPhotoReel, renderHome } from './home.js';
 import { mountServices, renderPage } from './pages.js';
 import { mountPlumbingBackgroundEffects } from './plumbing-background-effects.js';
 import { mountProcess } from './process.js';
@@ -64,7 +64,7 @@ function header() {
   </div></div>
   <header class="site-header"><div class="container site-header__inner">
     ${brand(true)}
-    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-navigation">
+    <button type="button" class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-navigation">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg> Menu
     </button>
     <nav id="site-navigation" aria-label="Main navigation">${links}</nav>
@@ -85,20 +85,33 @@ function footer() {
 }
 
 function bindNavigation() {
+  const header = document.querySelector('.site-header');
   const toggle = document.querySelector('.menu-toggle');
   const nav = document.getElementById('site-navigation');
 
+  function setMenuOpen(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('is-open', open);
+  }
+
   toggle.addEventListener('click', () => {
-    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
-    toggle.setAttribute('aria-expanded', String(!isOpen));
-    nav.classList.toggle('is-open', !isOpen);
+    setMenuOpen(!nav.classList.contains('is-open'));
   });
-  document.querySelector('.site-header').addEventListener('keydown', event => {
+  header.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !nav.classList.contains('is-open')) return;
-    toggle.setAttribute('aria-expanded', 'false');
-    nav.classList.remove('is-open');
+    setMenuOpen(false);
     toggle.focus();
   });
+  header.addEventListener('click', event => {
+    if (event.target.closest('#site-navigation a, .header-quote')) setMenuOpen(false);
+  });
+  header.addEventListener('focusout', event => {
+    if (event.relatedTarget && !header.contains(event.relatedTarget)) setMenuOpen(false);
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!header.contains(event.target) && nav.classList.contains('is-open')) setMenuOpen(false);
+  });
+  window.matchMedia('(max-width: 860px)').addEventListener('change', () => setMenuOpen(false));
 }
 
 function bindEnquiries() {
@@ -138,14 +151,26 @@ function bindImageFallbacks() {
 }
 
 function bindVideoFallbacks() {
-  document.querySelectorAll('video[data-video-fallback]').forEach(video => {
+  const videos = document.querySelectorAll('video[data-video-fallback]');
+  if (!videos.length) return;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  videos.forEach(video => {
+    function syncPlayback() {
+      if (reducedMotion.matches) video.pause();
+      else video.play().catch(() => {});
+    }
+
     video.addEventListener('error', () => {
+      reducedMotion.removeEventListener('change', syncPlayback);
       const fallback = document.createElement('img');
       fallback.className = 'hero__video-fallback';
       fallback.src = video.dataset.videoFallback;
       fallback.alt = video.dataset.videoFallbackAlt ?? '';
       video.replaceWith(fallback);
     }, { once: true });
+    reducedMotion.addEventListener('change', syncPlayback);
+    syncPlayback();
   });
 }
 
@@ -165,6 +190,7 @@ if (route === 'home' && Object.hasOwn(legacyRoutes, location.hash)) {
     document.getElementById('callback').open = true;
   });
   if (route === 'home') {
+    mountPhotoReel();
     mountClients();
     mountProcess();
     mountReviewFilters();

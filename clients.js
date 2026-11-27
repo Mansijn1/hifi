@@ -25,14 +25,6 @@ const officialClients = [
 
 const clients = [...localClients, ...officialClients];
 
-const arrow = 'M19 12H5m7-7-7 7 7 7';
-const pause = 'M9 5v14m6-14v14';
-const play = 'M8 5l11 7-11 7Z';
-
-function icon(path, reverse = false) {
-  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${reverse ? ' class="client-arrow-reverse"' : ''}><path d="${path}"/></svg>`;
-}
-
 function sequence(duplicate = false) {
   return `<ul class="client-sequence" role="list"${duplicate ? ' aria-hidden="true"' : ' data-client-sequence'}>${clients.map(([name, src]) => `
     <li class="client-logo">
@@ -42,16 +34,9 @@ function sequence(duplicate = false) {
 }
 
 export function renderClients() {
-  return `<section class="clients-section" id="clients" aria-labelledby="clients-title" data-client-strip>
+  return `<section class="clients-section" id="clients" aria-labelledby="clients-title" data-client-strip data-plumbing-effects="routing" data-plumbing-tone="dark">
     <div class="container">
-      <div class="clients-heading">
-        <h2 id="clients-title">Our clients and partners</h2>
-        <div class="client-controls" role="group" aria-label="Client logo controls" hidden>
-          <button type="button" class="client-control" data-client-prev aria-controls="clients-viewport" aria-label="Scroll client logos left">${icon(arrow)}</button>
-          <button type="button" class="client-control" data-client-pause aria-controls="clients-viewport" aria-label="Pause automatic scrolling">${icon(pause)}</button>
-          <button type="button" class="client-control" data-client-next aria-controls="clients-viewport" aria-label="Scroll client logos right">${icon(arrow, true)}</button>
-        </div>
-      </div>
+      <h2 class="clients-heading" id="clients-title">Our clients and partners</h2>
       <div class="client-viewport" id="clients-viewport" role="region" aria-label="Scrollable client and partner logos" tabindex="0">
         <div class="client-track">${sequence(true)}${sequence()}${sequence(true)}</div>
       </div>
@@ -65,15 +50,12 @@ export function mountClients() {
 
   const viewport = section.querySelector('.client-viewport');
   const items = section.querySelector('[data-client-sequence]');
-  const controls = section.querySelector('.client-controls');
-  const pauseButton = section.querySelector('[data-client-pause]');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let width = 0;
   let position = 0;
   let frame = null;
   let lastTime = null;
   let visible = !('IntersectionObserver' in window);
-  let userPaused = false;
   let hovered = false;
   let drag = null;
   let manualScroll = false;
@@ -92,7 +74,7 @@ export function mountClients() {
 
   function tick(now) {
     if (lastTime !== null) {
-      position = wrap(position + Math.min(now - lastTime, 48) * .034);
+      position = wrap(position - Math.min(now - lastTime, 48) * .034);
       viewport.scrollLeft = position;
     }
     lastTime = now;
@@ -100,7 +82,7 @@ export function mountClients() {
   }
 
   function sync() {
-    const playing = visible && width > 0 && !document.hidden && !motion.matches && !userPaused && !hovered && !viewport.matches(':focus-visible') && !drag && !manualScroll;
+    const playing = visible && width > 0 && !document.hidden && !motion.matches && !hovered && !viewport.matches(':focus-visible') && !drag && !manualScroll;
     if (playing && frame === null) {
       position = wrap(viewport.scrollLeft);
       lastTime = null;
@@ -133,22 +115,6 @@ export function mountClients() {
     }, 180);
     sync();
   }
-
-  function scrollOne(direction) {
-    if (!width) return;
-    settle();
-    viewport.scrollLeft = wrap(viewport.scrollLeft);
-    viewport.scrollBy({ left: direction * (width / clients.length), behavior: motion.matches ? 'auto' : 'smooth' });
-  }
-
-  section.querySelector('[data-client-prev]').addEventListener('click', () => scrollOne(-1));
-  section.querySelector('[data-client-next]').addEventListener('click', () => scrollOne(1));
-  pauseButton.addEventListener('click', () => {
-    userPaused = !userPaused;
-    pauseButton.setAttribute('aria-label', userPaused ? 'Resume automatic scrolling' : 'Pause automatic scrolling');
-    pauseButton.innerHTML = icon(userPaused ? play : pause);
-    sync();
-  });
 
   section.addEventListener('pointerenter', event => {
     if (event.pointerType === 'mouse') hovered = true;
@@ -185,11 +151,6 @@ export function mountClients() {
     viewport.addEventListener(event, finishDrag);
   }
 
-  function syncMotion() {
-    pauseButton.hidden = motion.matches;
-    sync();
-  }
-
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -200,8 +161,6 @@ export function mountClients() {
   if ('ResizeObserver' in window) new ResizeObserver(measure).observe(items);
   else window.addEventListener('resize', measure);
   document.addEventListener('visibilitychange', sync);
-  motion.addEventListener('change', syncMotion);
-  controls.hidden = false;
+  motion.addEventListener('change', sync);
   measure();
-  syncMotion();
 }

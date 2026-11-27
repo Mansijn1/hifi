@@ -132,6 +132,10 @@
   align-items: start;
 }
 
+:root:has(.service-card:target) {
+  scroll-padding-top: 0;
+}
+
 .service-card {
   display: flex;
   min-width: 0;
@@ -142,7 +146,7 @@
   border-radius: .8rem;
   background: var(--white);
   box-shadow: var(--card-shadow);
-  scroll-margin-top: 1rem;
+  scroll-margin-top: 6rem;
   transition: border-color .2s ease, box-shadow .2s ease;
 }
 

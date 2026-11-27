@@ -40,6 +40,83 @@
   max-width: 36ch;
 }
 
+.area-hero {
+  border-bottom: 1px solid var(--navy-line);
+  background: var(--navy);
+}
+
+.area-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(1.9rem, 4.5vw, 4.75rem);
+  padding-block: clamp(2.8rem, 6vw, 5.75rem);
+}
+
+.area-hero .eyebrow { color: #BAE6FD; }
+
+.area-hero h1 {
+  max-width: 15ch;
+  margin-top: .65rem;
+  color: var(--white);
+  font-size: clamp(2.4rem, 4.6vw, 4.75rem);
+  line-height: 1.03;
+  text-wrap: balance;
+}
+
+.area-hero__intro {
+  max-width: 43ch;
+  margin-top: 1rem;
+  color: var(--light-on-navy);
+  font-size: clamp(1rem, 1.45vw, 1.16rem);
+}
+
+.area-hero__actions { margin-top: 1.5rem; }
+.area-hero :focus-visible { outline-color: #7DD3FC; }
+.area-hero .button--secondary { border-color: #7CA0BE; background: transparent; color: var(--white); }
+.area-hero .button--secondary:hover { border-color: var(--white); background: var(--white); color: var(--navy); }
+
+.area-hero__media {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--navy-line);
+  border-radius: 1rem;
+  background: var(--navy-card);
+  box-shadow: var(--dark-card-shadow);
+}
+
+.area-hero__media img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.area-hero__media figcaption {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .72rem 1rem;
+  border-top: 1px solid var(--navy-line);
+  color: #E0F2FE;
+  font-size: .88rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.area-hero__media .inner-icon { width: 2.15rem; height: 2.15rem; background: #224766; color: #BAE6FD; }
+.areas-coverage { background: #F0F9FF; }
+.areas-coverage .section-heading h2 { margin-top: 0; }
+
+@media (max-width: 860px) {
+  .area-hero__grid { grid-template-columns: 1fr; }
+  .area-hero__media img { aspect-ratio: 16 / 9; }
+}
+
+@media (max-width: 420px) {
+  .area-hero__actions .button { flex: 1 1 100%; }
+}
+
 .inner-section {
   padding-block: clamp(2.75rem, 6vw, 5.5rem);
 }

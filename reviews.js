@@ -22,15 +22,19 @@ function renderStars(rating) {
 
 export function renderReviewSummary() {
   return `<div class="review-summary">
-    <span class="review-summary__trust">${checkmark} Verified Local Feedback</span>
-    <span class="review-summary__area">across Blue Mountains and Penrith</span>
-    <a class="review-summary__maps" href="${googleRating.maps}">Google Reviews <span aria-hidden="true">↗</span></a>
-    <a class="review-summary__score" href="${googleRating.source}" aria-label="${googleRating.score} out of 5 for the Blue Mountains Google listing, via Birdeye">${googleRating.score} / 5 Blue Mountains</a>
+    <div class="review-summary__context">
+      <span class="review-summary__trust">${checkmark} Verified Local Feedback</span>
+      <span class="review-summary__area">across Blue Mountains and Penrith</span>
+    </div>
+    <div class="review-summary__links">
+      <a class="review-summary__score" href="${googleRating.source}" aria-label="${googleRating.score} out of 5 for the Blue Mountains Google listing, via Birdeye"><strong>${googleRating.score} / 5</strong> Blue Mountains</a>
+      <a class="review-summary__maps" href="${googleRating.maps}">Google Reviews <span aria-hidden="true">↗</span></a>
+    </div>
   </div>`;
 }
 
-export function renderReviewCards(id) {
-  return `<ul class="review-grid" role="list" data-plumbing-reveal${id ? ` id="${id}"` : ''}>${feedback.map(review => {
+export function renderReviewCards(id, { reveal = true } = {}) {
+  return `<ul class="review-grid" role="list"${reveal ? ' data-plumbing-reveal' : ''}${id ? ` id="${id}"` : ''}>${feedback.map(review => {
     const initials = review.name.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
     return `<li class="review-card" data-reveal-card data-review-category="${review.category}">
     <div class="review-card__top">${renderStars(review.rating)}<span class="review-card__service">${reviewText(review.topic)}</span></div>
@@ -54,7 +58,7 @@ export function renderFilteredReviews() {
     <div class="review-filters" role="group" aria-label="Filter client reviews">
       ${filters.map(([value, label]) => `<button type="button" data-review-filter="${value}" aria-pressed="${value === 'all'}" aria-controls="filtered-client-reviews">${label}</button>`).join('')}
     </div>
-    ${renderReviewCards('filtered-client-reviews')}
+    ${renderReviewCards('filtered-client-reviews', { reveal: false })}
     <p class="review-empty" data-review-empty hidden>No published reviews in this category yet.</p>
     <span class="review-filter-status" role="status" data-review-status></span>
   </div>`;

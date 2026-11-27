@@ -40,9 +40,25 @@ function branchImage(region, name) {
 }
 
 function areasPage() {
-  return `${pageHeader('Service areas', 'Choose a region to see the suburbs we serve and the branch to call.')}
-  <section class="site-section inner-canvas--stone" aria-labelledby="areas-region-title">
-    <div class="container"><div class="section-heading"><h2 id="areas-region-title">We work where you live.</h2></div>
+  return `<header class="area-hero" aria-labelledby="areas-title" data-plumbing-effects="routing" data-plumbing-tone="dark">
+    <div class="container area-hero__grid">
+      <div>
+        <p class="eyebrow">SERVICE AREAS</p>
+        <h1 id="areas-title">Plumbing from the Blue Mountains to Western Sydney.</h1>
+        <p class="area-hero__intro">Check coverage for your suburb, find the right branch and ask for a free onsite quote.</p>
+        <div class="button-row area-hero__actions">
+          <a class="button button--primary" href="#coverage-by-region">Explore service areas <span aria-hidden="true">↓</span></a>
+          <a class="button button--secondary" href="${phoneLink}">Call ${phone}</a>
+        </div>
+      </div>
+      <figure class="area-hero__media">
+        <img src="/assets/team-fleet.png" width="1200" height="768" alt="Hi Flo Plumbing team beside their service fleet" fetchpriority="high" decoding="async">
+        <figcaption>${iconBadge('pin')}Blue Mountains and Penrith branches</figcaption>
+      </figure>
+    </div>
+  </header>
+  <section class="site-section areas-coverage" id="coverage-by-region" aria-labelledby="areas-region-title">
+    <div class="container"><div class="section-heading"><h2 id="areas-region-title">Choose your region.</h2></div>
       ${renderRegions()}
     </div>
   </section>

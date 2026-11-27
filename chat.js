@@ -2,6 +2,7 @@ import { findCoverage, isValidPhone, phone, phoneLink } from './business.js';
 import { createEnquiryActions } from './enquiry.js';
 
 const callTeam = { label: `Call ${phone}`, href: phoneLink };
+const chatName = 'Hi Flo Help Desk';
 const openKey = 'hi-flo-concierge-open';
 const gasWarnings = [
   /\b(?:gas|lpg)(?: (?:line|pipe|supply|cylinder|fitting|meter))?(?: (?:is|might be|could be))? leak(?:s|ing)?\b/i,
@@ -93,13 +94,13 @@ export function mountChat() {
     <section class="chat-panel" id="hi-flo-chat" role="dialog" aria-labelledby="hi-flo-chat-title" hidden>
       <header class="chat-header">
         <span class="chat-header-mark">${chatIcon}</span>
-        <h2 id="hi-flo-chat-title">Hi Flo Concierge</h2>
-        <button class="chat-close" type="button" aria-label="Close concierge">${closeIcon}</button>
+        <h2 id="hi-flo-chat-title">${chatName}</h2>
+        <button class="chat-close" type="button" aria-label="Close ${chatName}">${closeIcon}</button>
       </header>
       <ol class="chat-messages" role="log" aria-live="polite" aria-label="Conversation" tabindex="0"></ol>
-      <div class="chat-replies" role="group" aria-label="Concierge options"></div>
+      <div class="chat-replies" role="group" aria-label="${chatName} options"></div>
       <form class="chat-composer">
-        <label class="chat-sr-only" for="hi-flo-message">Message Hi Flo Concierge</label>
+        <label class="chat-sr-only" for="hi-flo-message">Message ${chatName}</label>
         <input id="hi-flo-message" name="message" maxlength="300" placeholder="Describe your plumbing issue" autocomplete="off" required>
         <button class="chat-primary" type="submit">Send</button>
       </form>
@@ -119,7 +120,7 @@ export function mountChat() {
       </form>
     </section>
     <button class="chat-launcher" type="button" aria-controls="hi-flo-chat" aria-expanded="false" aria-haspopup="dialog">
-      ${chatIcon}<span>Hi Flo Concierge</span>
+      ${chatIcon}<span>${chatName}</span>
     </button>`;
   document.body.append(widget);
 
@@ -144,7 +145,7 @@ export function mountChat() {
     item.className = own ? 'chat-message chat-message-user' : 'chat-message';
     const speaker = document.createElement('span');
     speaker.className = 'chat-sr-only';
-    speaker.textContent = own ? 'You: ' : 'Hi Flo Concierge: ';
+    speaker.textContent = own ? 'You: ' : `${chatName}: `;
     item.append(speaker, text);
     let link;
     if (action) {
@@ -165,7 +166,7 @@ export function mountChat() {
     try {
       sessionStorage.setItem(openKey, String(open));
     } catch {
-      // The concierge can run when session storage is unavailable.
+      // Chat still works when session storage is unavailable.
     }
     if (open) log.scrollTop = log.scrollHeight;
     if (moveFocus) (open ? close : launcher).focus();

@@ -2,21 +2,28 @@
 
 A static multi-page frontend for Hi Flo Plumbing, serving the Blue Mountains, Penrith, Hawkesbury, Lithgow and Greater Western Sydney.
 
-## Run locally
+## Build and run locally
 
-Use Python to serve this directory at the site root.
+Install the build dependency and compile the Tailwind utilities and static site:
 
 ```sh
-python -m http.server 8000
+npm install
+npm run build
 ```
 
-Open http://localhost:8000. No dependencies or build command are required. Serve over HTTP so the browser can load the JavaScript modules.
+Serve the generated `dist/` directory from the site root. For example:
+
+```sh
+python -m http.server 8000 --directory dist
+```
+
+Open http://localhost:8000. For local Tailwind development, run `npm run dev:css` in one terminal and serve the project root in another. Serve over HTTP so the browser can load the JavaScript modules.
 
 ## Routes and hosting
 
-The site has directory index files for `/`, `/services/`, `/areas/`, `/about/`, `/careers/` and `/contact/`. Deploy the project files and their directories at the web root on a static host with directory-index support. Navigation uses regular links, so each page opens directly and works with browser history.
+The site has directory index files for `/`, `/services/`, `/areas/`, `/about/`, `/careers/` and `/contact/`. Deploy the contents of `dist/` at the web root on a static host with directory-index support. Navigation uses regular links, so each page opens directly and works with browser history.
 
-`business.js` holds shared business information, suburb coverage and email formatting. `home.js` and `pages.js` provide page content. The Hi Flo Concierge is in `chat.js` and `chat.css`.
+`business.js` holds shared business information, suburb coverage and email formatting. `home.js` and `pages.js` provide page content. The Hi Flo Help Desk is in `chat.js` and `chat.css`.
 
 ## Branding
 
@@ -28,7 +35,7 @@ Sections opt into the reusable background artwork with `data-plumbing-effects="r
 
 ## Enquiries
 
-The quote, callback and careers forms and the Hi Flo Concierge validate entries and prepare drafts to `info@hifloplumbing.com.au`. Visitors can open the draft in their email app or copy the email details into webmail. The concierge remembers its open state for the current browser tab. Visitor messages and contact details are kept out of session storage.
+The quote, callback and careers forms and the Hi Flo Help Desk validate entries and prepare drafts to `info@hifloplumbing.com.au`. Visitors can open the draft in their email app or copy the email details into webmail. The Help Desk remembers its open state for the current browser tab. Visitor messages and contact details are kept out of session storage.
 
 ## Sources
 
