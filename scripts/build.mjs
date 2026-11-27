@@ -20,8 +20,11 @@ execFileSync(process.execPath, [
   '--minify',
 ], { cwd: root, stdio: 'inherit' });
 
-const excludedDirectories = new Set(['.git', '.vscode', 'dist', 'node_modules', 'scripts']);
-const excludedFiles = new Set(['.gitignore', 'README.md', 'package.json', 'package-lock.json', 'tailwind.config.cjs', 'tailwind.input.css']);
+const excludedDirectories = new Set(['.git', '.vercel', '.vscode', 'dist', 'node_modules', 'scripts']);
+const excludedFiles = new Set([
+  '.gitignore', '.vercelignore', 'README.md', 'package.json', 'package-lock.json',
+  'tailwind.config.cjs', 'tailwind.css', 'tailwind.input.css', 'vercel.json',
+]);
 
 function copyTree(sourceDirectory, destinationDirectory) {
   mkdirSync(destinationDirectory, { recursive: true });
